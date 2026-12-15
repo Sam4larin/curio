@@ -23,16 +23,24 @@ articles, videos, stories, educational content and practical activities.
 
 ## Development Status
 
-Current version: 0.2.0
+Current version: 0.3.0
 
 ### Development History
 
 - [x] Milestone 1: Initial project and backend setup.
 - [x] Milestone 2: SQLite database and SQLAlchemy models.
-- [ ] Milestone 3: Frontend and navigation.
+- [x] Milestone 3: Frontend and navigation.
 - [ ] Milestone 4: Discovery engine.
 - [ ] Milestone 5: Multiple content sources.
 - [ ] Milestone 6: AI integration.
 - [ ] Milestone 7: Personalisation and history.
 - [ ] Milestone 8: Daily automation.
 - [ ] Milestone 9: Testing and deployment.
+
+### Current Features
+
+- Responsive web interface.
+- Six-section navigation.
+- Database-connected category catalogue.
+- Category search.
+- Desktop and mobile layouts.

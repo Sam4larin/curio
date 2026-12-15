@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta
+        name="description"
+        content="Curio is your personal space for discovering something new every day."
+    >
+
+    <title>Curio — Discover Something New</title>
+
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="/static/js/app.js" defer></script>
+</head>
+
+<body>
+<div class="app-shell">
+
+    <!-- Desktop sidebar -->
+    <aside class="sidebar">
+        <a class="brand" href="/" aria-label="Curio home">
+            <span class="brand-mark">c.</span>
+            <span>curio</span>
+        </a>
+
+        <p class="sidebar-label">YOUR SPACE</p>
+
+        <nav class="navigation" aria-label="Main navigation">
+            <button class="nav-link active" data-view="home">
+                <span class="nav-icon">⌂</span>
+                <span>Home</span>
+            </button>
+
+            <button class="nav-link" data-view="discover">
+                <span class="nav-icon">✳</span>
+                <span>Discover</span>
+            </button>
+
+            <button class="nav-link" data-view="explore">
+                <span class="nav-icon">◎</span>
+                <span>Explore</span>
+            </button>
+
+            <button class="nav-link" data-view="saved">
+                <span class="nav-icon">♡</span>
+                <span>Saved</span>
+            </button>
+
+            <button class="nav-link" data-view="history">
+                <span class="nav-icon">↺</span>
+                <span>History</span>
+            </button>
+
+            <button class="nav-link" data-view="settings">
+                <span class="nav-icon">⚙</span>
+                <span>Settings</span>
+            </button>
+        </nav>
+
+        <div class="sidebar-footer">
+            <span class="footer-dot"></span>
+            <span>Your personal discovery space</span>
+        </div>
+    </aside>
+
+
+    <!-- Main content -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <p class="topbar-label">YOUR PERSONAL DISCOVERY SPACE</p>
+                <p class="topbar-date" id="current-date"></p>
+            </div>
+
+            <button
+                class="profile-button"
+                data-view="settings"
+                aria-label="Open settings"
+            >
+                C
+            </button>
+        </header>
+
+
+        <!-- HOME PAGE -->
+        <section class="page active" data-page="home">
+
+            <div class="welcome-section">
+                <p class="eyebrow">A LITTLE CURIOSITY GOES A LONG WAY</p>
+
+                <h1 id="welcome-heading">Make room for the unexpected.</h1>
+
+                <p class="section-description">
+                    A new idea, an unfamiliar place, an interesting story
+                    or something you never knew existed. There's always
+                    something new to discover.
+                </p>
+            </div>
+
+
+            <section class="hero-card">
+                <div class="hero-content">
+                    <span class="hero-label">YOUR NEXT ADVENTURE</span>
+
+                    <h2>
+                        The world is full of things
+                        you haven't discovered yet.
+                    </h2>
+
+                    <p>
+                        Let curiosity take you somewhere new.
+                        Explore subjects, cultures, stories and ideas.
+                    </p>
+
+                    <button
+                        class="button button-light"
+                        data-navigate="explore"
+                    >
+                        Explore categories
+                        <span>→</span>
+                    </button>
+                </div>
+
+                <div class="hero-art" aria-hidden="true">
+                    <div class="orbit orbit-one"></div>
+                    <div class="orbit orbit-two"></div>
+                    <div class="orbit-center">✳</div>
+                    <span class="orbit-star star-one">✦</span>
+                    <span class="orbit-star star-two">✧</span>
+                    <span class="orbit-star star-three">·</span>
+                </div>
+            </section>
+
+
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">YOUR DAILY MOMENT OF CURIOSITY</p>
+                    <h2>Your next discovery</h2>
+                </div>
+
+                <span class="status-pill">Coming soon</span>
+            </div>
+
+
+            <section class="daily-card">
+                <div class="daily-icon">✦</div>
+
+                <div class="daily-content">
+                    <h3>Something new is on its way.</h3>
+
+                    <p>
+                        Your daily discovery will bring you an interesting
+                        topic to read, watch or explore. The discovery
+                        engine is currently being built.
+                    </p>
+
+                    <button
+                        class="text-button"
+                        data-view="discover"
+                    >
+                        See what's coming <span>→</span>
+                    </button>
+                </div>
+            </section>
+
+
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">DIFFERENT WAYS TO EXPLORE</p>
+                    <h2>Follow your curiosity</h2>
+                </div>
+            </div>
+
+
+            <div class="content-type-grid">
+
+                <article class="type-card">
+                    <div class="type-icon read-icon">↗</div>
+                    <h3>Read something</h3>
+                    <p>
+                        Articles, history, stories and interesting ideas.
+                    </p>
+                </article>
+
+                <article class="type-card">
+                    <div class="type-icon watch-icon">▷</div>
+                    <h3>Watch something</h3>
+                    <p>
+                        Documentaries, demonstrations and videos.
+                    </p>
+                </article>
+
+                <article class="type-card">
+                    <div class="type-icon do-icon">✳</div>
+                    <h3>Try something</h3>
+                    <p>
+                        Activities, challenges and practical experiences.
+                    </p>
+                </article>
+
+            </div>
+
+
+            <section class="journey-card">
+                <div>
+                    <p class="eyebrow">A WORLD OF POSSIBILITIES</p>
+                    <h2>Where will curiosity take you?</h2>
+                    <p>
+                        Start with a subject you love or explore
+                        something completely unfamiliar.
+                    </p>
+                </div>
+
+                <div class="journey-stat">
+                    <span id="category-count">--</span>
+                    <small>Discovery categories</small>
+                </div>
+            </section>
+
+        </section>
+
+
+        <!-- DISCOVER PAGE -->
+        <section class="page" data-page="discover">
+
+            <div class="page-heading">
+                <p class="eyebrow">LET CURIOSITY LEAD</p>
+                <h1>Discover</h1>
+                <p>
+                    Find something unexpected. Explore a subject
+                    or let Curio choose your next adventure.
+                </p>
+            </div>
+
+            <div class="feature-grid">
+                <article class="feature-card">
+                    <span class="feature-symbol">✳</span>
+                    <h2>Surprise me</h2>
+                    <p>
+                        A completely unexpected discovery from
+                        any corner of the world.
+                    </p>
+                    <span class="coming-label">Coming in Milestone 4</span>
+                </article>
+
+                <article class="feature-card">
+                    <span class="feature-symbol">◉</span>
+                    <h2>Teach me something</h2>
+                    <p>
+                        Learn about an unfamiliar idea, subject
+                        or interesting fact.
+                    </p>
+                    <span class="coming-label">Coming soon</span>
+                </article>
+
+                <article class="feature-card">
+                    <span class="feature-symbol">▷</span>
+                    <h2>Show me something</h2>
+                    <p>
+                        Find documentaries, videos and
+                        interesting visual content.
+                    </p>
+                    <span class="coming-label">Coming soon</span>
+                </article>
+
+                <article class="feature-card">
+                    <span class="feature-symbol">✧</span>
+                    <h2>Give me something to do</h2>
+                    <p>
+                        Try activities and small challenges
+                        that introduce new experiences.
+                    </p>
+                    <span class="coming-label">Coming soon</span>
+                </article>
+            </div>
+
+            <div class="info-banner">
+                <strong>The Wildcard</strong>
+                <p>
+                    Even your interests shouldn't limit what
+                    you discover. Curio will occasionally
+                    take you somewhere completely unexpected.
+                </p>
+            </div>
+
+        </section>
+
+
+        <!-- EXPLORE PAGE -->
+        <section class="page" data-page="explore">
+
+            <div class="page-heading">
+                <p class="eyebrow">FIND YOUR NEXT INTEREST</p>
+                <h1>Explore</h1>
+                <p>
+                    Browse different areas of knowledge.
+                    Start somewhere familiar or pick something
+                    you know nothing about.
+                </p>
+            </div>
+
+            <div class="category-toolbar">
+                <div class="search-wrapper">
+                    <span>⌕</span>
+                    <input
+                        id="category-search"
+                        type="search"
+                        placeholder="Search categories..."
+                        autocomplete="off"
+                    >
+                </div>
+
+                <span class="result-count" id="category-result-count">
+                    Loading categories...
+                </span>
+            </div>
+
+            <div
+                class="category-grid"
+                id="categories-grid"
+                aria-live="polite"
+            >
+                <p class="loading-message">Loading your categories...</p>
+            </div>
+
+        </section>
+
+
+        <!-- SAVED PAGE -->
+        <section class="page" data-page="saved">
+
+            <div class="page-heading">
+                <p class="eyebrow">KEEP THE INTERESTING THINGS</p>
+                <h1>Saved discoveries</h1>
+                <p>
+                    A personal collection of things you want
+                    to revisit, explore further or remember.
+                </p>
+            </div>
+
+            <div class="empty-state">
+                <div class="empty-icon">♡</div>
+                <h2>Your collection starts here.</h2>
+                <p>
+                    Discoveries you save will appear here.
+                    You'll be able to revisit them whenever you like.
+                </p>
+                <button
+                    class="button button-dark"
+                    data-navigate="explore"
+                >
+                    Explore categories →
+                </button>
+            </div>
+
+        </section>
+
+
+        <!-- HISTORY PAGE -->
+        <section class="page" data-page="history">
+
+            <div class="page-heading">
+                <p class="eyebrow">YOUR JOURNEY SO FAR</p>
+                <h1>Discovery history</h1>
+                <p>
+                    Keep track of the things you've encountered,
+                    explored and learned.
+                </p>
+            </div>
+
+            <div class="empty-state">
+                <div class="empty-icon">↺</div>
+                <h2>Your discovery journey starts soon.</h2>
+                <p>
+                    Every topic Curio introduces will eventually
+                    be recorded here, so you can revisit your
+                    learning journey.
+                </p>
+                <button
+                    class="button button-dark"
+                    data-navigate="discover"
+                >
+                    Go to Discover →
+                </button>
+            </div>
+
+        </section>
+
+
+        <!-- SETTINGS PAGE -->
+        <section class="page" data-page="settings">
+
+            <div class="page-heading">
+                <p class="eyebrow">MAKE CURIO YOUR OWN</p>
+                <h1>Settings</h1>
+                <p>
+                    Configure your discovery preferences,
+                    daily schedule and learning experience.
+                </p>
+            </div>
+
+            <div class="settings-card">
+                <div class="settings-row">
+                    <div>
+                        <h3>Interests and categories</h3>
+                        <p>Choose the subjects Curio should explore.</p>
+                    </div>
+                    <span class="coming-label">Coming soon</span>
+                </div>
+
+                <div class="settings-row">
+                    <div>
+                        <h3>Daily discovery schedule</h3>
+                        <p>Choose when your daily discovery arrives.</p>
+                    </div>
+                    <span class="coming-label">Coming soon</span>
+                </div>
+
+                <div class="settings-row">
+                    <div>
+                        <h3>Randomness level</h3>
+                        <p>Choose between familiar and unexpected topics.</p>
+                    </div>
+                    <span class="coming-label">Coming soon</span>
+                </div>
+
+                <div class="settings-row">
+                    <div>
+                        <h3>AI learning assistant</h3>
+                        <p>Configure explanations and learning prompts.</p>
+                    </div>
+                    <span class="coming-label">Coming soon</span>
+                </div>
+
+                <div class="settings-row">
+                    <div>
+                        <h3>Notifications</h3>
+                        <p>Configure how you receive daily reminders.</p>
+                    </div>
+                    <span class="coming-label">Coming soon</span>
+                </div>
+            </div>
+
+        </section>
+
+
+        <footer class="page-footer">
+            <span>curio.</span>
+            <span>A little something new, every day.</span>
+        </footer>
+
+    </main>
+
+
+    <!-- Mobile navigation -->
+    <nav class="mobile-navigation" aria-label="Mobile navigation">
+
+        <button class="mobile-nav-link active" data-view="home">
+            <span>⌂</span>
+            <small>Home</small>
+        </button>
+
+        <button class="mobile-nav-link" data-view="discover">
+            <span>✳</span>
+            <small>Discover</small>
+        </button>
+
+        <button class="mobile-nav-link" data-view="explore">
+            <span>◎</span>
+            <small>Explore</small>
+        </button>
+
+        <button class="mobile-nav-link" data-view="saved">
+            <span>♡</span>
+            <small>Saved</small>
+        </button>
+
+        <button class="mobile-nav-link" data-view="history">
+            <span>↺</span>
+            <small>History</small>
+        </button>
+
+        <button class="mobile-nav-link" data-view="settings">
+            <span>⚙</span>
+            <small>Settings</small>
+        </button>
+
+    </nav>
+
+</div>
+</body>
+</html>
