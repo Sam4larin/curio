@@ -235,16 +235,60 @@
                 </p>
             </div>
 
-            <div class="feature-grid">
-                <article class="feature-card">
+            <div class="discovery-generator">
+
+                <div class="generator-copy">
                     <span class="feature-symbol">✳</span>
-                    <h2>Surprise me</h2>
+
+                    <h2>Where shall we take you today?</h2>
+
                     <p>
-                        A completely unexpected discovery from
-                        any corner of the world.
+                        Pick a category or leave it to chance.
+                        Curio will find something interesting
+                        for you to explore.
                     </p>
-                    <span class="coming-label">Coming in Milestone 4</span>
-                </article>
+                </div>
+
+                <div class="generator-controls">
+
+                    <label for="discovery-category">
+                        Choose a category (optional)
+                    </label>
+
+                    <select id="discovery-category">
+                        <option value="">Any category</option>
+                    </select>
+
+                    <button
+                        class="button button-dark generate-button"
+                        id="generate-discovery"
+                        type="button"
+                    >
+                        Surprise me <span>→</span>
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <div
+                id="discovery-result"
+                class="discovery-result"
+                aria-live="polite"
+                aria-busy="false"
+            ></div>
+
+
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">MORE WAYS TO EXPLORE</p>
+                    <h2>Follow your curiosity</h2>
+                </div>
+            </div>
+
+
+            <div class="feature-grid">
 
                 <article class="feature-card">
                     <span class="feature-symbol">◉</span>
@@ -253,7 +297,9 @@
                         Learn about an unfamiliar idea, subject
                         or interesting fact.
                     </p>
-                    <span class="coming-label">Coming soon</span>
+                    <span class="coming-label">
+                        Coming in a later milestone
+                    </span>
                 </article>
 
                 <article class="feature-card">
@@ -263,7 +309,9 @@
                         Find documentaries, videos and
                         interesting visual content.
                     </p>
-                    <span class="coming-label">Coming soon</span>
+                    <span class="coming-label">
+                        Coming in Milestone 5
+                    </span>
                 </article>
 
                 <article class="feature-card">
@@ -273,16 +321,20 @@
                         Try activities and small challenges
                         that introduce new experiences.
                     </p>
-                    <span class="coming-label">Coming soon</span>
+                    <span class="coming-label">
+                        Coming in Milestone 5
+                    </span>
                 </article>
+
             </div>
+
 
             <div class="info-banner">
                 <strong>The Wildcard</strong>
                 <p>
                     Even your interests shouldn't limit what
-                    you discover. Curio will occasionally
-                    take you somewhere completely unexpected.
+                    you discover. Choose Wildcard to explore
+                    something completely unexpected.
                 </p>
             </div>
 

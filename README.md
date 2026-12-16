@@ -30,7 +30,7 @@ Current version: 0.3.0
 - [x] Milestone 1: Initial project and backend setup.
 - [x] Milestone 2: SQLite database and SQLAlchemy models.
 - [x] Milestone 3: Frontend and navigation.
-- [ ] Milestone 4: Discovery engine.
+- [x] Milestone 4: Wikipedia-powered discovery engine.
 - [ ] Milestone 5: Multiple content sources.
 - [ ] Milestone 6: AI integration.
 - [ ] Milestone 7: Personalisation and history.
@@ -43,4 +43,11 @@ Current version: 0.3.0
 - Six-section navigation.
 - Database-connected category catalogue.
 - Category search.
-- Desktop and mobile layouts.
+- Wikipedia article search.
+- Random article generation.
+- Category-specific discoveries.
+- Wildcard discovery.
+- Article quality filtering.
+- Duplicate prevention.
+- Discovery history storage.
+- Original resource links.

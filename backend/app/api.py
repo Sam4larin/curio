@@ -1,8 +1,17 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from .database import get_db
 from .models import Category
+from .discovery.engine import (
+    CategoryNotFound,
+    DiscoveryUnavailable,
+    generate_random_discovery,
+)
+from .integrations.wikipedia import (
+    WikipediaAPIError,
+    WikipediaClient,
+)
 
 
 router = APIRouter(
@@ -31,3 +40,67 @@ def get_categories(db: Session = Depends(get_db)):
         }
         for category in categories
     ]
+
+
+@router.post("/discoveries/random", status_code=201)
+def create_random_discovery(
+    category_slug: str | None = Query(
+        default=None,
+        min_length=1,
+        max_length=80,
+    ),
+    db: Session = Depends(get_db),
+):
+    """Generate and save a random Wikipedia discovery."""
+
+    try:
+        with WikipediaClient() as wikipedia:
+            discovery = generate_random_discovery(
+                db=db,
+                wikipedia=wikipedia,
+                category_slug=category_slug,
+            )
+
+    except CategoryNotFound as exc:
+        raise HTTPException(
+            status_code=404,
+            detail=str(exc),
+        ) from exc
+
+    except DiscoveryUnavailable as exc:
+        raise HTTPException(
+            status_code=503,
+            detail=str(exc),
+        ) from exc
+
+    except WikipediaAPIError as exc:
+        raise HTTPException(
+            status_code=502,
+            detail="Wikipedia is currently unavailable. Please try again.",
+        ) from exc
+
+    return {
+        "id": discovery.id,
+        "title": discovery.title,
+        "category": {
+            "id": discovery.category.id,
+            "name": discovery.category.name,
+            "slug": discovery.category.slug,
+        },
+        "content_type": discovery.content_type,
+        "introduction": discovery.introduction,
+        "estimated_minutes": discovery.estimated_minutes,
+        "status": discovery.status,
+        "is_saved": discovery.is_saved,
+        "resources": [
+            {
+                "id": resource.id,
+                "resource_type": resource.resource_type,
+                "title": resource.title,
+                "url": resource.url,
+                "description": resource.description,
+                "source_name": resource.source_name,
+            }
+            for resource in discovery.resources
+        ],
+    }
