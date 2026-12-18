@@ -323,92 +323,472 @@ document.addEventListener("DOMContentLoaded", () => {
     loadCategories();
 });
 
+// Validate external resource URLs before displaying links or embeds.
+function getSafeResourceURL(rawURL) {
+    if (!rawURL) return null;
+
+    try {
+        const url = new URL(rawURL);
+
+        const allowedHosts = [
+            "en.wikipedia.org",
+            "www.wikidata.org",
+            "wikidata.org",
+            "openlibrary.org",
+            "www.openlibrary.org",
+            "youtube.com",
+            "www.youtube.com",
+            "youtu.be",
+        ];
+
+        if (
+            url.protocol !== "https:" ||
+            !allowedHosts.includes(url.hostname.toLowerCase())
+        ) {
+            return null;
+        }
+
+        return url;
+
+    } catch (error) {
+        return null;
+    }
+}
+
+
+// Extract materials and numbered instructions from activity resources.
+function parseActivityDescription(description) {
+    const sections = {
+        materials: [],
+        steps: [],
+    };
+
+    let currentSection = null;
+
+    const lines = String(description || "").split(/\r?\n/);
+
+    lines.forEach(line => {
+        const value = line.trim();
+
+        if (/^materials:$/i.test(value)) {
+            currentSection = "materials";
+            return;
+        }
+
+        if (/^instructions:$/i.test(value)) {
+            currentSection = "steps";
+            return;
+        }
+
+        if (!value) return;
+
+        if (currentSection === "materials") {
+            sections.materials.push(
+                value.replace(/^-\s*/, "")
+            );
+        }
+
+        if (currentSection === "steps") {
+            sections.steps.push(
+                value.replace(/^\d+\.\s*/, "")
+            );
+        }
+    });
+
+    return sections;
+}
+
+
+// Extract book classification and publication details.
+function parseBookMetadata(resource, introduction) {
+    const introParts = String(introduction || "").split(/\n\s*\n/);
+
+    const metadata = String(
+        resource?.description || introParts[1] || ""
+    );
+
+    const parts = metadata.split("·").map(
+        item => item.trim()
+    );
+
+    return {
+        classification: parts.find(item =>
+            ["Classic", "Modern", "Unknown"].includes(item)
+        ) || "Unknown",
+
+        publication: parts.find(item =>
+            item.startsWith("First published ")
+        ) || "",
+
+        author: parts.find(item =>
+            item.startsWith("By ")
+        ) || "",
+
+        access: parts.find(item =>
+            item.startsWith("Reading access:")
+        ) || "Reading access: Catalogue only",
+
+        summary: introParts[0]?.trim() || "",
+    };
+}
+
+
+// Render a discovery according to its content type and source.
 function renderDiscovery(discovery) {
     const container = document.getElementById("discovery-result");
 
     if (!container) return;
 
+    const resources = Array.isArray(discovery.resources)
+        ? discovery.resources
+        : [];
+
+    const resource = resources[0] || null;
+
+    const contentType = discovery.content_type || "read";
+
     const categoryName = escapeHTML(
         discovery.category?.name || "Discovery"
     );
 
-    const title = escapeHTML(discovery.title);
+    const title = escapeHTML(discovery.title || "Untitled discovery");
 
-    const introduction = escapeHTML(
-        discovery.introduction
+    const introduction = String(
+        discovery.introduction || ""
+    );
+
+    const sourceName = escapeHTML(
+        resource?.source_name || "Curio"
     );
 
     const readingTime = Number(discovery.estimated_minutes);
 
-    const timeLabel = (
+    let typeLabel = "READ";
+    let durationLabel = (
         Number.isInteger(readingTime) && readingTime > 0
     )
         ? `${readingTime} min overview`
-        : "Reading time unavailable";
+        : "Explore this discovery";
 
-    const resource = discovery.resources?.find(
-        item => item.resource_type === "read"
-    );
+    if (contentType === "watch") {
+        typeLabel = "WATCH";
+        durationLabel = "Video discovery";
+    }
 
-    let resourceHTML = `
-        <p class="resource-unavailable">
-            No reading link is currently available.
-        </p>
+    if (contentType === "do") {
+        typeLabel = "DO";
+
+        durationLabel = (
+            Number.isInteger(readingTime) && readingTime > 0
+        )
+            ? `${readingTime} min activity`
+            : "Practical activity";
+    }
+
+    let bodyHTML = `
+        <div class="discovery-body">
+            <p class="discovery-introduction">
+                ${escapeHTML(introduction)}
+            </p>
+        </div>
     `;
 
-    if (resource?.url) {
-        try {
-            const resourceURL = new URL(resource.url);
+    let resourceHTML = `
+        <div class="discovery-resource">
+            <span class="resource-label">EXPLORE FURTHER</span>
+            <p class="resource-unavailable">
+                No external resource is currently available.
+            </p>
+        </div>
+    `;
 
-            if (
-                resourceURL.protocol === "https:" &&
-                resourceURL.hostname === "en.wikipedia.org"
-            ) {
-                resourceHTML = `
+
+    // BOOK DISCOVERIES
+    if (
+        contentType === "read" &&
+        resource?.source_name === "Open Library"
+    ) {
+        const book = parseBookMetadata(
+            resource,
+            introduction
+        );
+
+        const classification = escapeHTML(
+            book.classification
+        );
+
+        const access = escapeHTML(book.access);
+
+        const publication = escapeHTML(book.publication);
+        const author = escapeHTML(book.author);
+
+        const bookSummary = book.summary
+            ? escapeHTML(book.summary)
+            : "Explore this book and discover more about it.";
+
+        const safeURL = getSafeResourceURL(resource.url);
+
+        bodyHTML = `
+            <div class="book-information">
+
+                <div class="book-badges">
+                    <span class="book-era-badge">
+                        ${classification}
+                    </span>
+
+                    <span class="book-access-badge">
+                        ${access}
+                    </span>
+                </div>
+
+                ${publication || author ? `
+                    <div class="book-metadata">
+                        ${publication
+                            ? `<span>${publication}</span>`
+                            : ""}
+                        ${author
+                            ? `<span>${author}</span>`
+                            : ""}
+                    </div>
+                ` : ""}
+
+                <p class="discovery-introduction">
+                    ${bookSummary}
+                </p>
+
+            </div>
+        `;
+
+        if (safeURL) {
+            resourceHTML = `
+                <div class="discovery-resource">
+                    <span class="resource-label">EXPLORE THIS BOOK</span>
+
                     <a
                         class="resource-link"
-                        href="${escapeHTML(resourceURL.href)}"
+                        href="${escapeHTML(safeURL.href)}"
                         target="_blank"
                         rel="noopener noreferrer"
                     >
-                        Read the original Wikipedia article ↗
+                        View book and reading options →
                     </a>
-                `;
-            }
-        } catch (error) {
-            console.error("Invalid discovery resource URL:", error);
+
+                    <p class="resource-attribution">
+                        Book information provided by Open Library.
+                    </p>
+                </div>
+            `;
         }
     }
+
+
+    // YOUTUBE VIDEO DISCOVERIES
+    else if (
+        contentType === "watch" &&
+        resource?.resource_type === "watch"
+    ) {
+        const safeURL = getSafeResourceURL(resource.url);
+
+        let videoId = null;
+
+        if (safeURL) {
+            if (
+                safeURL.hostname === "youtube.com" ||
+                safeURL.hostname === "www.youtube.com"
+            ) {
+                videoId = safeURL.searchParams.get("v");
+            }
+
+            if (safeURL.hostname === "youtu.be") {
+                videoId = safeURL.pathname.substring(1);
+            }
+        }
+
+        if (
+            videoId &&
+            /^[A-Za-z0-9_-]{6,20}$/.test(videoId)
+        ) {
+            bodyHTML = `
+                <div class="discovery-video">
+                    <div class="video-frame">
+                        <iframe
+                            src="https://www.youtube-nocookie.com/embed/${escapeHTML(videoId)}"
+                            title="${title}"
+                            loading="lazy"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            referrerpolicy="strict-origin-when-cross-origin"
+                            allowfullscreen
+                        ></iframe>
+                    </div>
+
+                    <p class="discovery-introduction">
+                        ${escapeHTML(introduction)}
+                    </p>
+                </div>
+            `;
+
+            resourceHTML = `
+                <div class="discovery-resource">
+                    <span class="resource-label">WATCH VIDEO</span>
+
+                    <a
+                        class="resource-link"
+                        href="${escapeHTML(safeURL.href)}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        Open video on YouTube →
+                    </a>
+
+                    <p class="resource-attribution">
+                        Video provided by YouTube.
+                    </p>
+                </div>
+            `;
+        }
+    }
+
+
+    // PRACTICAL ACTIVITY DISCOVERIES
+    else if (
+        contentType === "do" &&
+        resource?.resource_type === "activity"
+    ) {
+        const activity = parseActivityDescription(
+            resource.description
+        );
+
+        const materialsHTML = activity.materials.length
+            ? `
+                <section class="activity-section">
+                    <h3>Materials</h3>
+
+                    <ul>
+                        ${activity.materials.map(item => `
+                            <li>${escapeHTML(item)}</li>
+                        `).join("")}
+                    </ul>
+                </section>
+            `
+            : "";
+
+        const stepsHTML = activity.steps.length
+            ? `
+                <section class="activity-section">
+                    <h3>Instructions</h3>
+
+                    <ol>
+                        ${activity.steps.map(step => `
+                            <li>${escapeHTML(step)}</li>
+                        `).join("")}
+                    </ol>
+                </section>
+            `
+            : "";
+
+        bodyHTML = `
+            <div class="activity-information">
+
+                <p class="discovery-introduction">
+                    ${escapeHTML(introduction)}
+                </p>
+
+                ${materialsHTML}
+                ${stepsHTML}
+
+                ${!activity.materials.length && !activity.steps.length
+                    ? `
+                        <p class="resource-unavailable">
+                            Activity instructions are unavailable.
+                        </p>
+                    `
+                    : ""}
+
+            </div>
+        `;
+
+        resourceHTML = `
+            <div class="activity-source">
+                <span class="resource-label">ACTIVITY BY CURIO</span>
+                <p>
+                    A practical discovery selected from Curio's activity collection.
+                </p>
+            </div>
+        `;
+    }
+
+
+    // OTHER READING DISCOVERIES
+    else if (resource?.resource_type === "read") {
+        const safeURL = getSafeResourceURL(resource.url);
+
+        let linkLabel = "Explore this discovery →";
+
+        if (safeURL) {
+            if (safeURL.hostname === "en.wikipedia.org") {
+                linkLabel = "Read the full Wikipedia article →";
+            } else if (
+                safeURL.hostname === "www.wikidata.org" ||
+                safeURL.hostname === "wikidata.org"
+            ) {
+                linkLabel = "Explore this Wikidata entry →";
+            } else if (
+                safeURL.hostname === "openlibrary.org" ||
+                safeURL.hostname === "www.openlibrary.org"
+            ) {
+                linkLabel = "View on Open Library →";
+            }
+
+            resourceHTML = `
+                <div class="discovery-resource">
+                    <span class="resource-label">START EXPLORING</span>
+
+                    <a
+                        class="resource-link"
+                        href="${escapeHTML(safeURL.href)}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        ${linkLabel}
+                    </a>
+
+                    <p class="resource-attribution">
+                        Source: ${sourceName}
+                    </p>
+                </div>
+            `;
+        }
+    }
+
 
     container.innerHTML = `
         <article class="discovery-result-card">
 
             <div class="discovery-card-top">
-                <span class="category-tag">
-                    ${categoryName}
-                </span>
+
+                <div class="discovery-labels">
+                    <span class="category-tag">
+                        ${categoryName}
+                    </span>
+
+                    <span class="discovery-type-tag type-${escapeHTML(contentType)}">
+                        ${typeLabel}
+                    </span>
+                </div>
 
                 <span class="reading-time">
-                    ${escapeHTML(timeLabel)}
+                    ${escapeHTML(durationLabel)}
                 </span>
+
             </div>
 
             <p class="eyebrow">YOUR NEW DISCOVERY</p>
 
             <h2>${title}</h2>
 
-            <p class="discovery-introduction">
-                ${introduction}
-            </p>
+            ${bodyHTML}
 
-            <div class="discovery-resource">
-                <span class="resource-label">START EXPLORING</span>
-                ${resourceHTML}
-                <p class="resource-attribution">
-                    Source: Wikipedia. Open the original article
-                    for the complete material and its references.
-                </p>
-            </div>
+            ${resourceHTML}
 
         </article>
     `;

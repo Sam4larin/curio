@@ -104,3 +104,213 @@ CATEGORY_SEARCH_QUERIES = {
         "business strategy examples",
     ],
 }
+
+
+YOUTUBE_SEARCH_QUERIES = {
+    "history": [
+        "interesting history documentary",
+        "ancient civilizations documentary",
+        "forgotten historical events explained",
+        "African history documentary",
+    ],
+
+    "science": [
+        "fascinating science documentary",
+        "space discoveries explained",
+        "unusual animal behaviour documentary",
+        "interesting physics explained",
+    ],
+
+    "geography": [
+        "unusual places on earth documentary",
+        "geography documentary",
+        "remote islands documentary",
+        "natural wonders of the world",
+    ],
+
+    "culture": [
+        "unusual cultural traditions documentary",
+        "world cultures documentary",
+        "traditional ceremonies around the world",
+        "cultural etiquette around the world",
+    ],
+
+    "food": [
+        "traditional food around the world documentary",
+        "history of popular foods",
+        "unusual foods around the world",
+        "traditional cooking demonstrations",
+    ],
+
+    "literature": [
+        "African folktales storytelling",
+        "mythology stories explained",
+        "fairy tales original stories",
+        "classic literature documentary",
+    ],
+
+    "sports": [
+        "unusual sports around the world",
+        "history of sports documentary",
+        "interesting sporting competitions",
+        "sports rules explained",
+    ],
+
+    "technology": [
+        "robotics technology documentary",
+        "interesting inventions explained",
+        "artificial intelligence documentary",
+        "engineering innovations",
+    ],
+
+    "psychology": [
+        "interesting psychology documentary",
+        "human behaviour explained",
+        "cognitive biases explained",
+        "psychology experiments explained",
+    ],
+
+    "arts": [
+        "art history documentary",
+        "interesting architecture documentary",
+        "history of music instruments",
+        "famous paintings explained",
+    ],
+
+    "business": [
+        "interesting business models explained",
+        "history of famous companies documentary",
+        "business strategy case studies",
+        "interesting business innovations",
+    ],
+}
+
+
+OPEN_LIBRARY_BOOK_QUERIES = {
+    "literature": [
+        "literary fiction",
+        "fantasy fiction",
+        "science fiction",
+        "mystery fiction",
+        "adventure stories",
+        "historical fiction",
+        "romance fiction",
+        "short stories",
+        "poetry",
+        "fairy tales",
+        "folklore",
+        "mythology",
+        "African literature",
+        "biography",
+        "history",
+        "popular science",
+        "psychology",
+        "philosophy",
+        "business",
+        "technology",
+    ]
+}
+
+# Temporary compatibility for any existing imports not yet renamed.
+GUTENBERG_TOPIC_QUERIES = OPEN_LIBRARY_BOOK_QUERIES
+
+WIKIDATA_SEARCH_QUERIES = {
+    "history": [
+        "Mali Empire",
+        "Songhai Empire",
+        "Kingdom of Benin",
+        "Aksumite Empire",
+        "Great Zimbabwe",
+        "Timbuktu",
+    ],
+
+    "science": [
+        "bioluminescence",
+        "black hole",
+        "plate tectonics",
+        "continental drift",
+        "deep sea gigantism",
+        "aurora",
+    ],
+
+    "geography": [
+        "Great Rift Valley",
+        "Lake Baikal",
+        "Danakil Depression",
+        "Okavango Delta",
+        "Socotra",
+        "Salar de Uyuni",
+    ],
+
+    "culture": [
+        "Yoruba culture",
+        "Swahili culture",
+        "Maasai people",
+        "Gerewol festival",
+        "Holi",
+        "Nowruz",
+    ],
+
+    "food": [
+        "jollof rice",
+        "injera",
+        "kimchi",
+        "fermentation",
+        "sourdough",
+        "food preservation",
+    ],
+
+    "literature": [
+        "African folklore",
+        "Epic of Sundiata",
+        "One Thousand and One Nights",
+        "Yoruba mythology",
+        "Grimm fairy tales",
+        "Japanese folklore",
+    ],
+
+    "sports": [
+        "kabaddi",
+        "buzkashi",
+        "Sepak takraw",
+        "chess boxing",
+        "Bossaball",
+        "capoeira",
+    ],
+
+    "technology": [
+        "Antikythera mechanism",
+        "Jacquard machine",
+        "printing press",
+        "steam engine",
+        "semiconductor",
+        "Internet",
+    ],
+
+    "psychology": [
+        "confirmation bias",
+        "placebo effect",
+        "bystander effect",
+        "cognitive dissonance",
+        "classical conditioning",
+        "human memory",
+    ],
+
+    "arts": [
+        "Batik",
+        "origami",
+        "Art Nouveau",
+        "Brutalist architecture",
+        "African sculpture",
+        "Griot",
+    ],
+
+    "business": [
+        "microfinance",
+        "cooperative",
+        "franchising",
+        "circular economy",
+        "barter",
+        "platform economy",
+    ],
+}

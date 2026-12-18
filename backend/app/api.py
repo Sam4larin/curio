@@ -13,6 +13,20 @@ from .integrations.wikipedia import (
     WikipediaClient,
 )
 
+from .integrations.wikidata import (
+    WikidataAPIError,
+    WikidataClient,
+)
+
+from .integrations.youtube import (
+    YouTubeAPIError,
+    YouTubeClient,
+)
+
+from .integrations.openlibrary import (
+    OpenLibraryAPIError,
+    OpenLibraryClient,
+)
 
 router = APIRouter(
     prefix="/api",
@@ -51,14 +65,23 @@ def create_random_discovery(
     ),
     db: Session = Depends(get_db),
 ):
-    """Generate and save a random Wikipedia discovery."""
+    """Generate and save a random Curio discovery."""
 
     try:
-        with WikipediaClient() as wikipedia:
+        with (
+            WikipediaClient() as wikipedia,
+            WikidataClient() as wikidata,
+            YouTubeClient() as youtube,
+            OpenLibraryClient() as open_library,
+        ):
             discovery = generate_random_discovery(
                 db=db,
                 wikipedia=wikipedia,
                 category_slug=category_slug,
+                wikidata=wikidata,
+                youtube=youtube,
+                open_library=open_library,
+                include_activities=True,    
             )
 
     except CategoryNotFound as exc:
@@ -73,10 +96,18 @@ def create_random_discovery(
             detail=str(exc),
         ) from exc
 
-    except WikipediaAPIError as exc:
+    except (
+        WikipediaAPIError,
+        WikidataAPIError,
+        YouTubeAPIError,
+        OpenLibraryAPIError,
+    ) as exc:
         raise HTTPException(
             status_code=502,
-            detail="Wikipedia is currently unavailable. Please try again.",
+            detail=(
+                "Discovery sources are currently unavailable. "
+                "Please try again."
+            ),
         ) from exc
 
     return {
