@@ -1,10 +1,19 @@
 import math
 import random
+import re
+from datetime import date
+from urllib.parse import urlparse
 
+from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from ..models import Category, Discovery, DiscoveryResource
+from ..models import (
+    Category,
+    Discovery,
+    DiscoveryResource,
+    UserPreferences,
+)
 from ..integrations.wikipedia import (
     WikipediaAPIError,
     WikipediaClient,
@@ -54,11 +63,99 @@ class DiscoveryUnavailable(Exception):
     """Raised when no suitable new discovery is available."""
 
 
+RANDOMNESS_LEVELS = ("focused", "balanced", "adventurous")
+
+# Image hosts Curio is willing to store and display.
+ALLOWED_IMAGE_HOSTS = {
+    "upload.wikimedia.org",
+    "i.ytimg.com",
+    "covers.openlibrary.org",
+}
+
+
+def safe_image_url(url: str | None) -> str | None:
+    """Return the URL only when it is an https image on a known host."""
+
+    if not url or not isinstance(url, str):
+        return None
+
+    candidate = url.strip()
+
+    if len(candidate) > 1000:
+        return None
+
+    try:
+        parsed = urlparse(candidate)
+    except ValueError:
+        return None
+
+    if parsed.scheme != "https":
+        return None
+
+    if (parsed.hostname or "").lower() not in ALLOWED_IMAGE_HOSTS:
+        return None
+
+    return candidate
+
+
+def youtube_thumbnail(video_id: str | None) -> str | None:
+    """Build YouTube's standard thumbnail URL for a validated video ID."""
+
+    if video_id and re.fullmatch(r"[A-Za-z0-9_-]{6,20}", video_id):
+        return f"https://i.ytimg.com/vi/{video_id}/hqdefault.jpg"
+
+    return None
+
+
+def category_weights(
+    categories: list[Category],
+    selected_slugs: set[str],
+    randomness_level: str,
+    discovery_counts: dict[int, int] | None = None,
+) -> list[float]:
+    """Score categories according to the user's randomness setting.
+
+    focused      only the chosen interests (all categories if none chosen)
+    balanced     chosen interests are favoured but everything stays possible
+    adventurous  favours what the user has not chosen or seen much of,
+                 and gives the wildcard category extra weight
+    """
+
+    discovery_counts = discovery_counts or {}
+    has_selection = any(
+        category.slug in selected_slugs for category in categories
+    )
+
+    weights = []
+
+    for category in categories:
+        is_selected = category.slug in selected_slugs
+
+        if randomness_level == "focused" and has_selection:
+            weight = 1.0 if is_selected else 0.0
+
+        elif randomness_level == "adventurous":
+            weight = 1.0 if is_selected or not has_selection else 2.0
+
+            if category.slug == "wildcard":
+                weight += 1.0
+
+            weight /= 1.0 + discovery_counts.get(category.id, 0) / 10
+
+        else:
+            weight = 3.0 if has_selection and is_selected else 1.0
+
+        weights.append(weight)
+
+    return weights
+
+
 def _select_category(
     db: Session,
     category_slug: str | None,
+    preferences: UserPreferences | None = None,
 ) -> Category:
-    """Get the requested category or select one randomly."""
+    """Get the requested category or select one by preference."""
 
     if category_slug:
         category = (
@@ -88,15 +185,50 @@ def _select_category(
             "No active discovery categories are available."
         )
 
-    return random.choice(categories)
+    if preferences is None:
+        return random.choice(categories)
+
+    level = preferences.randomness_level
+
+    if level not in RANDOMNESS_LEVELS:
+        level = "balanced"
+
+    selected_slugs = {
+        category.slug
+        for category in preferences.selected_categories
+    }
+
+    discovery_counts = {}
+
+    if level == "adventurous":
+        discovery_counts = dict(
+            db.query(Discovery.category_id, func.count(Discovery.id))
+            .filter(Discovery.user_id == preferences.id)
+            .group_by(Discovery.category_id)
+            .all()
+        )
+
+    weights = category_weights(
+        categories,
+        selected_slugs,
+        level,
+        discovery_counts,
+    )
+
+    return random.choices(categories, weights=weights, k=1)[0]
 
 
 def _get_existing_topic_keys(
     db: Session,
+    user_id: int | None = None,
 ) -> set[str]:
-    """Retrieve topic identifiers already stored by Curio."""
+    """Retrieve the topic identifiers this visitor has already seen."""
 
-    existing = db.query(Discovery.topic_key).all()
+    existing = (
+        db.query(Discovery.topic_key)
+        .filter(Discovery.user_id == user_id)
+        .all()
+    )
 
     return {
         topic_key
@@ -262,20 +394,26 @@ def _save_discovery(
     source_name: str,
     content_type: str = "read",
     resource_type: str = "read",
+    image_url: str | None = None,
+    is_daily: bool = False,
+    scheduled_date: date | None = None,
+    user_id: int | None = None,
 ) -> Discovery:
-    """Create and save a reading discovery and its resource."""
+    """Create and save a discovery and its resource."""
 
     discovery = Discovery(
+        user_id=user_id,
         category_id=category.id,
         title=title,
         topic_key=topic_key,
         content_type=content_type,
         introduction=introduction[:1800],
         estimated_minutes=estimated_minutes,
+        image_url=safe_image_url(image_url),
         status="new",
         is_saved=False,
-        is_daily=False,
-        scheduled_date=None,
+        is_daily=is_daily,
+        scheduled_date=scheduled_date if is_daily else None,
     )
 
     resource = DiscoveryResource(
@@ -313,14 +451,26 @@ def generate_random_discovery(
     youtube: YouTubeClient | None = None,
     open_library: OpenLibraryClient | None = None,
     include_activities: bool = False,
+    preferences: UserPreferences | None = None,
+    is_daily: bool = False,
+    scheduled_date: date | None = None,
 ) -> Discovery:
+
+    user_id = preferences.id if preferences is not None else None
 
     category = _select_category(
         db,
         category_slug,
+        preferences,
     )
 
-    existing_topic_keys = _get_existing_topic_keys(db)
+    daily = {
+        "is_daily": is_daily,
+        "scheduled_date": scheduled_date,
+        "user_id": user_id,
+    }
+
+    existing_topic_keys = _get_existing_topic_keys(db, user_id)
 
     sources = ["wikipedia"]
 
@@ -447,6 +597,8 @@ def generate_random_discovery(
                 "Read the original Wikipedia article."
             ),
             source_name="Wikipedia",
+            image_url=selected_item.get("thumbnail"),
+            **daily,
         )
 
     if selected_source == "wikidata":
@@ -490,7 +642,10 @@ def generate_random_discovery(
             resource_url=resource_url,
             resource_description=resource_description,
             source_name=source_name,
+            image_url=selected_item.get("thumbnail"),
+            **daily,
         )
+
     if selected_source == "open_library":
 
         authors = selected_item.get("authors") or []
@@ -552,6 +707,8 @@ def generate_random_discovery(
             source_name="Open Library",
             content_type="read",
             resource_type="read",
+            image_url=selected_item.get("cover_url"),
+            **daily,
         )
 
     if selected_source == "activity":
@@ -592,6 +749,7 @@ def generate_random_discovery(
             source_name="Curio",
             content_type="do",
             resource_type="activity",
+            **daily,
         )
 
     # Save a YouTube video as a watch discovery.
@@ -628,4 +786,9 @@ def generate_random_discovery(
         source_name="YouTube",
         content_type="watch",
         resource_type="watch",
+        image_url=(
+            selected_item.get("thumbnail")
+            or youtube_thumbnail(selected_item.get("video_id"))
+        ),
+        **daily,
     )

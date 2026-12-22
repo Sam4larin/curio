@@ -2,546 +2,366 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <meta
-        name="description"
-        content="Curio is your personal space for discovering something new every day."
-    >
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#13282F">
+    <meta name="description" content="Curio helps you discover interesting ideas, people, places, stories, videos and activities.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Curio: discover something new every day">
+    <meta property="og:description" content="One thing worth knowing, every day. Read it, watch it or try it. No sign-up.">
+    <meta name="twitter:card" content="summary">
 
     <title>Curio — Discover Something New</title>
+
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2313282F'/%3E%3Ccircle cx='21' cy='11' r='4.5' fill='%23E2573B'/%3E%3Cpath d='M0 26 L10 15 L17 22 L23 17 L32 26 V32 H0Z' fill='%23244650'/%3E%3C/svg%3E">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gloock&family=Geist+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="/static/css/style.css">
     <script src="/static/js/app.js" defer></script>
 </head>
 
-<body>
-<div class="app-shell">
+<body data-view="home">
 
-    <!-- Desktop sidebar -->
-    <aside class="sidebar">
-        <a class="brand" href="/" aria-label="Curio home">
-            <span class="brand-mark">c.</span>
-            <span>curio</span>
-        </a>
+<a class="skip-link" href="#main">Skip to content</a>
 
-        <p class="sidebar-label">YOUR SPACE</p>
+<!-- ICON SPRITE: one stroke weight (1.6) for every icon -->
+<svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <defs>
+        <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></symbol>
+        <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.6 8.4l-2.1 5.1-5.1 2.1 2.1-5.1z"/></symbol>
+        <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 7h3.5c3 0 4.5 2 6 5s3 5 6 5H21M3 17h3.5c1.4 0 2.5-.5 3.4-1.4M21 7h-2.5c-2 0-3.3.9-4.3 2.2M18 4l3 3-3 3M18 14l3 3-3 3"/></symbol>
+        <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></symbol>
+        <symbol id="i-history" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+        <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4v6M9 14v6"/></symbol>
+        <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+        <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></symbol>
+        <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+        <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+        <symbol id="i-skip" viewBox="0 0 24 24"><path d="M5 5l9 7-9 7zM18 5v14"/></symbol>
+        <symbol id="i-read" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7.5 4.5 4 4.5v13c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2v-13c-3.5 0-6 .5-8 2zM12 6.5v13"/></symbol>
+        <symbol id="i-watch" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></symbol>
+        <symbol id="i-do" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16zM14 7l3 3"/></symbol>
+        <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M11 3l1.8 5.2L18 10l-5.2 1.8L11 17l-1.8-5.2L4 10l5.2-1.8zM19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z"/></symbol>
+        <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+        <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z"/></symbol>
+        <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></symbol>
+    </defs>
+</svg>
 
-        <nav class="navigation" aria-label="Main navigation">
-            <button class="nav-link active" data-view="home">
-                <span class="nav-icon">⌂</span>
-                <span>Home</span>
-            </button>
+<div class="app">
 
-            <button class="nav-link" data-view="discover">
-                <span class="nav-icon">✳</span>
-                <span>Discover</span>
-            </button>
+    <!-- TOP BAR (desktop navigation; brand and settings on mobile) -->
+    <header class="topbar">
+        <a class="brand" href="/" aria-label="Curio home">Curio<span class="brand-dot">.</span></a>
 
-            <button class="nav-link" data-view="explore">
-                <span class="nav-icon">◎</span>
-                <span>Explore</span>
-            </button>
-
-            <button class="nav-link" data-view="saved">
-                <span class="nav-icon">♡</span>
-                <span>Saved</span>
-            </button>
-
-            <button class="nav-link" data-view="history">
-                <span class="nav-icon">↺</span>
-                <span>History</span>
-            </button>
-
-            <button class="nav-link" data-view="settings">
-                <span class="nav-icon">⚙</span>
-                <span>Settings</span>
-            </button>
+        <nav class="nav-desktop" aria-label="Main navigation">
+            <button class="nav-link active" data-view="home" type="button">Home</button>
+            <button class="nav-link" data-view="discover" type="button">Discover</button>
+            <button class="nav-link" data-view="explore" type="button">Explore</button>
+            <button class="nav-link" data-view="saved" type="button">Saved</button>
+            <button class="nav-link" data-view="history" type="button">History</button>
         </nav>
 
-        <div class="sidebar-footer">
-            <span class="footer-dot"></span>
-            <span>Your personal discovery space</span>
-        </div>
-    </aside>
+        <button class="icon-button settings-link" data-view="settings" type="button" aria-label="Settings">
+            <svg class="icon"><use href="#i-sliders"/></svg>
+        </button>
+    </header>
 
 
-    <!-- Main content -->
-    <main class="main-content">
+    <main id="main" class="main" tabindex="-1">
 
-        <header class="topbar">
-            <div>
-                <p class="topbar-label">YOUR PERSONAL DISCOVERY SPACE</p>
-                <p class="topbar-date" id="current-date"></p>
+        <!-- HOME -->
+        <section class="page page-home active" data-page="home" aria-labelledby="home-title">
+            <div class="hero" id="hero" data-daypart="morning">
+                <div class="hero-inner">
+                    <p class="hero-date mono" id="current-date"></p>
+                    <h1 class="hero-greeting" id="home-title" tabindex="-1"><span id="greeting">Good morning.</span></h1>
+                    <p class="hero-sub">What will you discover today?</p>
+                </div>
+                <div class="hero-scene" id="hero-scene" aria-hidden="true"></div>
             </div>
 
-            <button
-                class="profile-button"
-                data-view="settings"
-                aria-label="Open settings"
-            >
-                C
-            </button>
-        </header>
+            <div class="sheet">
+                <div id="daily-slot" class="daily-slot" aria-live="polite" aria-busy="true"></div>
 
+                <div class="quick">
+                    <button class="tile tile-surprise" data-surprise type="button">
+                        <svg class="icon icon-lg"><use href="#i-shuffle"/></svg>
+                        <span class="tile-title">Surprise me</span>
+                        <span class="tile-text">Find something random</span>
+                    </button>
 
-        <!-- HOME PAGE -->
-        <section class="page active" data-page="home">
-
-            <div class="welcome-section">
-                <p class="eyebrow">A LITTLE CURIOSITY GOES A LONG WAY</p>
-
-                <h1 id="welcome-heading">Make room for the unexpected.</h1>
-
-                <p class="section-description">
-                    A new idea, an unfamiliar place, an interesting story
-                    or something you never knew existed. There's always
-                    something new to discover.
-                </p>
-            </div>
-
-
-            <section class="hero-card">
-                <div class="hero-content">
-                    <span class="hero-label">YOUR NEXT ADVENTURE</span>
-
-                    <h2>
-                        The world is full of things
-                        you haven't discovered yet.
-                    </h2>
-
-                    <p>
-                        Let curiosity take you somewhere new.
-                        Explore subjects, cultures, stories and ideas.
-                    </p>
-
-                    <button
-                        class="button button-light"
-                        data-navigate="explore"
-                    >
-                        Explore categories
-                        <span>→</span>
+                    <button class="tile tile-explore" data-view="explore" type="button">
+                        <svg class="icon icon-lg"><use href="#i-compass"/></svg>
+                        <span class="tile-title">Explore</span>
+                        <span class="tile-text">Browse <span id="category-count">12</span> categories</span>
                     </button>
                 </div>
 
-                <div class="hero-art" aria-hidden="true">
-                    <div class="orbit orbit-one"></div>
-                    <div class="orbit orbit-two"></div>
-                    <div class="orbit-center">✳</div>
-                    <span class="orbit-star star-one">✦</span>
-                    <span class="orbit-star star-two">✧</span>
-                    <span class="orbit-star star-three">·</span>
-                </div>
-            </section>
+                <section class="journey" aria-labelledby="journey-title">
+                    <h2 class="section-title" id="journey-title">Your journey</h2>
 
+                    <dl class="journey-stats">
+                        <div class="stat">
+                            <dd id="stat-discovered">0</dd>
+                            <dt>Discovered</dt>
+                        </div>
+                        <div class="stat">
+                            <dd id="stat-completed">0</dd>
+                            <dt>Completed</dt>
+                        </div>
+                        <div class="stat">
+                            <dd id="stat-saved">0</dd>
+                            <dt>Saved</dt>
+                        </div>
+                    </dl>
+                </section>
 
-            <div class="section-heading">
-                <div>
-                    <p class="eyebrow">YOUR DAILY MOMENT OF CURIOSITY</p>
-                    <h2>Your next discovery</h2>
-                </div>
-
-                <span class="status-pill">Coming soon</span>
+                <section class="recent" id="recent-section" aria-labelledby="recent-title" hidden>
+                    <div class="section-head">
+                        <h2 class="section-title" id="recent-title">Recently found</h2>
+                        <button class="text-link" data-view="history" type="button">
+                            All history <svg class="icon icon-sm"><use href="#i-arrow-right"/></svg>
+                        </button>
+                    </div>
+                    <ul class="recent-rail" id="recent-rail"></ul>
+                </section>
             </div>
-
-
-            <section class="daily-card">
-                <div class="daily-icon">✦</div>
-
-                <div class="daily-content">
-                    <h3>Something new is on its way.</h3>
-
-                    <p>
-                        Your daily discovery will bring you an interesting
-                        topic to read, watch or explore. The discovery
-                        engine is currently being built.
-                    </p>
-
-                    <button
-                        class="text-button"
-                        data-view="discover"
-                    >
-                        See what's coming <span>→</span>
-                    </button>
-                </div>
-            </section>
-
-
-            <div class="section-heading">
-                <div>
-                    <p class="eyebrow">DIFFERENT WAYS TO EXPLORE</p>
-                    <h2>Follow your curiosity</h2>
-                </div>
-            </div>
-
-
-            <div class="content-type-grid">
-
-                <article class="type-card">
-                    <div class="type-icon read-icon">↗</div>
-                    <h3>Read something</h3>
-                    <p>
-                        Articles, history, stories and interesting ideas.
-                    </p>
-                </article>
-
-                <article class="type-card">
-                    <div class="type-icon watch-icon">▷</div>
-                    <h3>Watch something</h3>
-                    <p>
-                        Documentaries, demonstrations and videos.
-                    </p>
-                </article>
-
-                <article class="type-card">
-                    <div class="type-icon do-icon">✳</div>
-                    <h3>Try something</h3>
-                    <p>
-                        Activities, challenges and practical experiences.
-                    </p>
-                </article>
-
-            </div>
-
-
-            <section class="journey-card">
-                <div>
-                    <p class="eyebrow">A WORLD OF POSSIBILITIES</p>
-                    <h2>Where will curiosity take you?</h2>
-                    <p>
-                        Start with a subject you love or explore
-                        something completely unfamiliar.
-                    </p>
-                </div>
-
-                <div class="journey-stat">
-                    <span id="category-count">--</span>
-                    <small>Discovery categories</small>
-                </div>
-            </section>
-
         </section>
 
 
-        <!-- DISCOVER PAGE -->
-        <section class="page" data-page="discover">
+        <!-- DISCOVER -->
+        <section class="page page-discover" data-page="discover" aria-labelledby="discover-title" aria-hidden="true">
+            <header class="page-head">
+                <h1 class="display" id="discover-title" tabindex="-1">Where shall we take you today?</h1>
+                <p class="lede">Pick an area, or leave it open and let Curio choose.</p>
+            </header>
 
-            <div class="page-heading">
-                <p class="eyebrow">LET CURIOSITY LEAD</p>
-                <h1>Discover</h1>
-                <p>
-                    Find something unexpected. Explore a subject
-                    or let Curio choose your next adventure.
-                </p>
+            <div class="picker" id="category-picker" role="group" aria-label="Category"></div>
+
+            <div class="surprise-row">
+                <button class="btn btn-coral btn-lg" id="generate-discovery" type="button">
+                    Surprise me <svg class="icon"><use href="#i-arrow-up-right"/></svg>
+                </button>
+                <p class="picker-hint" id="picker-hint">Anything, Curio's choice.</p>
             </div>
 
-            <div class="discovery-generator">
+            <div id="discovery-result" class="discovery-result" aria-live="polite" aria-busy="false"></div>
 
-                <div class="generator-copy">
-                    <span class="feature-symbol">✳</span>
+            <ul class="ways" aria-label="What Curio offers">
+                <li>
+                    <svg class="icon icon-lg"><use href="#i-read"/></svg>
+                    <div>
+                        <h2>Read</h2>
+                        <p>Articles, ideas, books and stories from across the world.</p>
+                    </div>
+                </li>
+                <li>
+                    <svg class="icon icon-lg"><use href="#i-watch"/></svg>
+                    <div>
+                        <h2>Watch</h2>
+                        <p>Videos you can start right here, from demonstrations to documentaries.</p>
+                    </div>
+                </li>
+                <li>
+                    <svg class="icon icon-lg"><use href="#i-do"/></svg>
+                    <div>
+                        <h2>Do</h2>
+                        <p>Small, practical things to try with what you already have.</p>
+                    </div>
+                </li>
+            </ul>
+        </section>
 
-                    <h2>Where shall we take you today?</h2>
 
-                    <p>
-                        Pick a category or leave it to chance.
-                        Curio will find something interesting
-                        for you to explore.
-                    </p>
+        <!-- EXPLORE -->
+        <section class="page page-explore" data-page="explore" aria-labelledby="explore-title" aria-hidden="true">
+            <header class="page-head">
+                <h1 class="display" id="explore-title" tabindex="-1">Explore</h1>
+                <p class="lede">Every category is a door. Choose one and Curio finds something behind it.</p>
+            </header>
+
+            <div class="search-row">
+                <label class="search" for="category-search">
+                    <svg class="icon"><use href="#i-search"/></svg>
+                    <span class="visually-hidden">Search categories</span>
+                    <input id="category-search" type="search" placeholder="Search categories" autocomplete="off">
+                </label>
+                <p class="count mono" id="category-result-count" aria-live="polite"></p>
+            </div>
+
+            <div class="cat-grid" id="categories-grid"></div>
+        </section>
+
+
+        <!-- SAVED -->
+        <section class="page page-saved" data-page="saved" aria-labelledby="saved-title" aria-hidden="true">
+            <header class="page-head">
+                <h1 class="display" id="saved-title" tabindex="-1">Saved</h1>
+                <p class="lede">Discoveries you wanted to keep.</p>
+            </header>
+
+            <div class="search-row">
+                <label class="search" for="saved-search">
+                    <svg class="icon"><use href="#i-search"/></svg>
+                    <span class="visually-hidden">Search saved discoveries</span>
+                    <input id="saved-search" type="search" placeholder="Search saved" autocomplete="off">
+                </label>
+                <p class="count mono" id="saved-count" aria-live="polite"></p>
+            </div>
+
+            <div class="masonry" id="saved-grid"></div>
+            <div class="load-more-row"><button class="btn btn-ghost" id="saved-more" type="button" hidden>Show more</button></div>
+        </section>
+
+
+        <!-- HISTORY -->
+        <section class="page page-history" data-page="history" aria-labelledby="history-title" aria-hidden="true">
+            <header class="page-head">
+                <h1 class="display" id="history-title" tabindex="-1">History</h1>
+                <p class="lede">Everything Curio has shown you, newest first.</p>
+            </header>
+
+            <div class="filter-row">
+                <div class="segmented" id="history-filter" role="group" aria-label="Filter history">
+                    <button type="button" data-status="" aria-pressed="true">All</button>
+                    <button type="button" data-status="new" aria-pressed="false">Not finished</button>
+                    <button type="button" data-status="completed" aria-pressed="false">Completed</button>
+                    <button type="button" data-status="skipped" aria-pressed="false">Skipped</button>
                 </div>
 
-                <div class="generator-controls">
-
-                    <label for="discovery-category">
-                        Choose a category (optional)
+                <div class="search-row search-row-inline">
+                    <label class="search" for="history-search">
+                        <svg class="icon"><use href="#i-search"/></svg>
+                        <span class="visually-hidden">Search history</span>
+                        <input id="history-search" type="search" placeholder="Search history" autocomplete="off">
                     </label>
-
-                    <select id="discovery-category">
-                        <option value="">Any category</option>
-                    </select>
-
-                    <button
-                        class="button button-dark generate-button"
-                        id="generate-discovery"
-                        type="button"
-                    >
-                        Surprise me <span>→</span>
-                    </button>
-
-                </div>
-
-            </div>
-
-
-            <div
-                id="discovery-result"
-                class="discovery-result"
-                aria-live="polite"
-                aria-busy="false"
-            ></div>
-
-
-            <div class="section-heading">
-                <div>
-                    <p class="eyebrow">MORE WAYS TO EXPLORE</p>
-                    <h2>Follow your curiosity</h2>
+                    <p class="count mono" id="history-count" aria-live="polite"></p>
                 </div>
             </div>
 
-
-            <div class="feature-grid">
-
-                <article class="feature-card">
-                    <span class="feature-symbol">◉</span>
-                    <h2>Teach me something</h2>
-                    <p>
-                        Learn about an unfamiliar idea, subject
-                        or interesting fact.
-                    </p>
-                    <span class="coming-label">
-                        Coming in a later milestone
-                    </span>
-                </article>
-
-                <article class="feature-card">
-                    <span class="feature-symbol">▷</span>
-                    <h2>Show me something</h2>
-                    <p>
-                        Find documentaries, videos and
-                        interesting visual content.
-                    </p>
-                    <span class="coming-label">
-                        Available through Surprise Me
-                    </span>
-                </article>
-
-                <article class="feature-card">
-                    <span class="feature-symbol">✧</span>
-                    <h2>Give me something to do</h2>
-                    <p>
-                        Try activities and small challenges
-                        that introduce new experiences.
-                    </p>
-                    <span class="coming-label">
-                        Available through Surprise Me
-                    </span>
-                </article>
-
-            </div>
-
-
-            <div class="info-banner">
-                <strong>The Wildcard</strong>
-                <p>
-                    Even your interests shouldn't limit what
-                    you discover. Choose Wildcard to explore
-                    something completely unexpected.
-                </p>
-            </div>
-
+            <div class="masonry" id="history-grid"></div>
+            <div class="load-more-row"><button class="btn btn-ghost" id="history-more" type="button" hidden>Show more</button></div>
         </section>
 
 
-        <!-- EXPLORE PAGE -->
-        <section class="page" data-page="explore">
+        <!-- SETTINGS -->
+        <section class="page page-settings" data-page="settings" aria-labelledby="settings-title" aria-hidden="true">
+            <header class="page-head">
+                <h1 class="display" id="settings-title" tabindex="-1">Settings</h1>
+                <p class="lede">Shape what Curio finds and when it arrives.</p>
+            </header>
 
-            <div class="page-heading">
-                <p class="eyebrow">FIND YOUR NEXT INTEREST</p>
-                <h1>Explore</h1>
-                <p>
-                    Browse different areas of knowledge.
-                    Start somewhere familiar or pick something
-                    you know nothing about.
-                </p>
-            </div>
+            <form class="settings" id="settings-form" novalidate>
 
-            <div class="category-toolbar">
-                <div class="search-wrapper">
-                    <span>⌕</span>
-                    <input
-                        id="category-search"
-                        type="search"
-                        placeholder="Search categories..."
-                        autocomplete="off"
-                    >
+                <fieldset class="setting">
+                    <legend>Interests</legend>
+                    <p class="setting-help">Curio leans towards these when it chooses for you. Leave them all off to draw from everything.</p>
+                    <div class="chips" id="settings-interests"></div>
+                </fieldset>
+
+                <fieldset class="setting">
+                    <legend>How surprising?</legend>
+                    <div class="options" id="settings-randomness" role="radiogroup" aria-label="Randomness">
+                        <label class="option">
+                            <input type="radio" name="randomness" value="focused">
+                            <span class="option-body">
+                                <span class="option-title">Focused</span>
+                                <span class="option-text">Only your chosen interests.</span>
+                            </span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="randomness" value="balanced">
+                            <span class="option-body">
+                                <span class="option-title">Balanced</span>
+                                <span class="option-text">Mostly your interests, with room for others.</span>
+                            </span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="randomness" value="adventurous">
+                            <span class="option-body">
+                                <span class="option-title">Adventurous</span>
+                                <span class="option-text">Leans towards what you haven't seen yet.</span>
+                            </span>
+                        </label>
+                    </div>
+                </fieldset>
+
+                <fieldset class="setting">
+                    <legend>Daily discovery</legend>
+
+                    <div class="switch-row">
+                        <div>
+                            <p class="switch-title" id="daily-switch-label">Prepare one each day</p>
+                            <p class="setting-help" id="daily-switch-help">It appears at the top of Home. If Curio isn't running at that time, it is prepared the next time you open it.</p>
+                        </div>
+                        <button class="switch" id="settings-daily-enabled" type="button" role="switch" aria-checked="true" aria-labelledby="daily-switch-label" aria-describedby="daily-switch-help">
+                            <span class="switch-thumb"></span>
+                        </button>
+                    </div>
+
+                    <div class="field-row">
+                        <label class="field" for="settings-daily-time">
+                            <span>Time</span>
+                            <input id="settings-daily-time" type="time" value="07:00" required>
+                        </label>
+
+                        <label class="field field-wide" for="settings-timezone">
+                            <span>Timezone</span>
+                            <input id="settings-timezone" type="text" list="timezone-list" autocomplete="off" spellcheck="false" placeholder="Africa/Lagos">
+                            <datalist id="timezone-list"></datalist>
+                        </label>
+                    </div>
+                </fieldset>
+
+                <fieldset class="setting" id="ai-fieldset" hidden>
+                    <legend>AI assistant</legend>
+                    <p class="status-line"><span class="status-dot" data-on="true"></span> Available</p>
+                    <p class="setting-help">Each discovery shows an Ask Curio panel: an explanation of why it is interesting, and answers to your questions.</p>
+                </fieldset>
+
+                <fieldset class="setting" id="privacy-fieldset">
+                    <legend>Your data</legend>
+                    <p class="setting-help">There are no accounts and Curio never asks for your name or email. One anonymous cookie in this browser keeps your saved discoveries, history and settings. Clearing your cookies, or using another browser or device, starts you fresh.</p>
+                    <div class="actions privacy-actions">
+                        <button class="btn btn-ghost btn-sm btn-danger" id="delete-data" type="button" data-confirm="false">Delete my data</button>
+                    </div>
+                </fieldset>
+
+                <div class="settings-actions">
+                    <button class="btn btn-ink" id="settings-save" type="submit" disabled>Save changes</button>
+                    <p class="form-status" id="settings-status" role="status" aria-live="polite"></p>
                 </div>
-
-                <span class="result-count" id="category-result-count">
-                    Loading categories...
-                </span>
-            </div>
-
-            <div
-                class="category-grid"
-                id="categories-grid"
-                aria-live="polite"
-            >
-                <p class="loading-message">Loading your categories...</p>
-            </div>
-
+            </form>
         </section>
-
-
-        <!-- SAVED PAGE -->
-        <section class="page" data-page="saved">
-
-            <div class="page-heading">
-                <p class="eyebrow">KEEP THE INTERESTING THINGS</p>
-                <h1>Saved discoveries</h1>
-                <p>
-                    A personal collection of things you want
-                    to revisit, explore further or remember.
-                </p>
-            </div>
-
-            <div class="empty-state">
-                <div class="empty-icon">♡</div>
-                <h2>Your collection starts here.</h2>
-                <p>
-                    Discoveries you save will appear here.
-                    You'll be able to revisit them whenever you like.
-                </p>
-                <button
-                    class="button button-dark"
-                    data-navigate="explore"
-                >
-                    Explore categories →
-                </button>
-            </div>
-
-        </section>
-
-
-        <!-- HISTORY PAGE -->
-        <section class="page" data-page="history">
-
-            <div class="page-heading">
-                <p class="eyebrow">YOUR JOURNEY SO FAR</p>
-                <h1>Discovery history</h1>
-                <p>
-                    Keep track of the things you've encountered,
-                    explored and learned.
-                </p>
-            </div>
-
-            <div class="empty-state">
-                <div class="empty-icon">↺</div>
-                <h2>Your discovery journey starts soon.</h2>
-                <p>
-                    Every topic Curio introduces will eventually
-                    be recorded here, so you can revisit your
-                    learning journey.
-                </p>
-                <button
-                    class="button button-dark"
-                    data-navigate="discover"
-                >
-                    Go to Discover →
-                </button>
-            </div>
-
-        </section>
-
-
-        <!-- SETTINGS PAGE -->
-        <section class="page" data-page="settings">
-
-            <div class="page-heading">
-                <p class="eyebrow">MAKE CURIO YOUR OWN</p>
-                <h1>Settings</h1>
-                <p>
-                    Configure your discovery preferences,
-                    daily schedule and learning experience.
-                </p>
-            </div>
-
-            <div class="settings-card">
-                <div class="settings-row">
-                    <div>
-                        <h3>Interests and categories</h3>
-                        <p>Choose the subjects Curio should explore.</p>
-                    </div>
-                    <span class="coming-label">Coming soon</span>
-                </div>
-
-                <div class="settings-row">
-                    <div>
-                        <h3>Daily discovery schedule</h3>
-                        <p>Choose when your daily discovery arrives.</p>
-                    </div>
-                    <span class="coming-label">Coming soon</span>
-                </div>
-
-                <div class="settings-row">
-                    <div>
-                        <h3>Randomness level</h3>
-                        <p>Choose between familiar and unexpected topics.</p>
-                    </div>
-                    <span class="coming-label">Coming soon</span>
-                </div>
-
-                <div class="settings-row">
-                    <div>
-                        <h3>AI learning assistant</h3>
-                        <p>Configure explanations and learning prompts.</p>
-                    </div>
-                    <span class="coming-label">Coming soon</span>
-                </div>
-
-                <div class="settings-row">
-                    <div>
-                        <h3>Notifications</h3>
-                        <p>Configure how you receive daily reminders.</p>
-                    </div>
-                    <span class="coming-label">Coming soon</span>
-                </div>
-            </div>
-
-        </section>
-
-
-        <footer class="page-footer">
-            <span>curio.</span>
-            <span>A little something new, every day.</span>
-        </footer>
 
     </main>
 
 
-    <!-- Mobile navigation -->
-    <nav class="mobile-navigation" aria-label="Mobile navigation">
-
-        <button class="mobile-nav-link active" data-view="home">
-            <span>⌂</span>
-            <small>Home</small>
+    <!-- BOTTOM NAVIGATION (mobile) -->
+    <nav class="tabbar" aria-label="Main navigation">
+        <button class="tab active" data-view="home" type="button">
+            <svg class="icon"><use href="#i-home"/></svg><span>Home</span>
         </button>
-
-        <button class="mobile-nav-link" data-view="discover">
-            <span>✳</span>
-            <small>Discover</small>
+        <button class="tab" data-view="discover" type="button">
+            <svg class="icon"><use href="#i-shuffle"/></svg><span>Discover</span>
         </button>
-
-        <button class="mobile-nav-link" data-view="explore">
-            <span>◎</span>
-            <small>Explore</small>
+        <button class="tab" data-view="explore" type="button">
+            <svg class="icon"><use href="#i-compass"/></svg><span>Explore</span>
         </button>
-
-        <button class="mobile-nav-link" data-view="saved">
-            <span>♡</span>
-            <small>Saved</small>
+        <button class="tab" data-view="saved" type="button">
+            <svg class="icon"><use href="#i-bookmark"/></svg><span>Saved</span>
         </button>
-
-        <button class="mobile-nav-link" data-view="history">
-            <span>↺</span>
-            <small>History</small>
+        <button class="tab" data-view="history" type="button">
+            <svg class="icon"><use href="#i-history"/></svg><span>History</span>
         </button>
-
-        <button class="mobile-nav-link" data-view="settings">
-            <span>⚙</span>
-            <small>Settings</small>
-        </button>
-
     </nav>
 
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
+
 </body>
 </html>

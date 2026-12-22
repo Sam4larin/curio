@@ -6,11 +6,14 @@ from sqlalchemy import (
     Date,
     DateTime,
     ForeignKey,
+    Index,
     Integer,
     String,
     Table,
     Text,
+    UniqueConstraint,
     func,
+    text,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -58,9 +61,28 @@ class Category(Base):
 
 
 class UserPreferences(Base):
+    """One anonymous visitor: their settings and (via discoveries) data.
+
+    A visitor is identified only by a random token kept in a cookie in
+    their own browser; just its SHA-256 hash is stored here. No name,
+    email or account exists anywhere.
+    """
+
     __tablename__ = "user_preferences"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
+
+    visitor_hash: Mapped[str | None] = mapped_column(
+        String(64),
+        unique=True,
+        nullable=True,
+    )
+
+    last_seen_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=True,
+    )
 
     timezone: Mapped[str] = mapped_column(
         String(64),
@@ -102,11 +124,36 @@ class UserPreferences(Base):
         back_populates="preferences",
     )
 
+    discoveries: Mapped[list["Discovery"]] = relationship(
+        back_populates="owner",
+        cascade="all, delete-orphan",
+    )
+
 
 class Discovery(Base):
     __tablename__ = "discoveries"
 
     __table_args__ = (
+        # A topic can only be discovered once per visitor, and a visitor
+        # has at most one daily discovery per date.
+        UniqueConstraint("user_id", "topic_key", name="uq_discovery_user_topic"),
+        UniqueConstraint("user_id", "scheduled_date", name="uq_discovery_user_day"),
+        # Rows without an owner (tests, scripts) keep the original
+        # global rules; NULLs are otherwise never equal in a unique index.
+        Index(
+            "uq_discovery_unowned_topic",
+            "topic_key",
+            unique=True,
+            sqlite_where=text("user_id IS NULL"),
+            postgresql_where=text("user_id IS NULL"),
+        ),
+        Index(
+            "uq_discovery_unowned_day",
+            "scheduled_date",
+            unique=True,
+            sqlite_where=text("user_id IS NULL"),
+            postgresql_where=text("user_id IS NULL"),
+        ),
         CheckConstraint(
             "content_type IN ('read', 'watch', 'listen', 'do', 'mixed')",
             name="valid_discovery_content_type",
@@ -123,6 +170,12 @@ class Discovery(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
 
+    user_id: Mapped[int | None] = mapped_column(
+        ForeignKey("user_preferences.id", ondelete="CASCADE"),
+        nullable=True,
+        index=True,
+    )
+
     category_id: Mapped[int] = mapped_column(
         ForeignKey("categories.id"),
         nullable=False,
@@ -133,7 +186,6 @@ class Discovery(Base):
     # A stable identifier used to prevent duplicate discoveries.
     topic_key: Mapped[str] = mapped_column(
         String(255),
-        unique=True,
         nullable=False,
     )
 
@@ -151,6 +203,13 @@ class Discovery(Base):
 
     estimated_minutes: Mapped[int | None] = mapped_column(
         Integer,
+        nullable=True,
+    )
+
+    # A representative image (article thumbnail, video still or book
+    # cover). Optional: activities and some entities have none.
+    image_url: Mapped[str | None] = mapped_column(
+        String(1000),
         nullable=True,
     )
 
@@ -177,7 +236,6 @@ class Discovery(Base):
     # from being assigned to the same date.
     scheduled_date: Mapped[date | None] = mapped_column(
         Date,
-        unique=True,
         nullable=True,
     )
 
@@ -196,9 +254,14 @@ class Discovery(Base):
         back_populates="discoveries",
     )
 
+    owner: Mapped["UserPreferences | None"] = relationship(
+        back_populates="discoveries",
+    )
+
     resources: Mapped[list["DiscoveryResource"]] = relationship(
         back_populates="discovery",
         cascade="all, delete-orphan",
+        order_by="DiscoveryResource.position",
     )
 
 
