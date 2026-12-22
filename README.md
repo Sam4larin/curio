@@ -4,6 +4,7 @@
 
 Curio gives you one interesting thing to learn about each day: something to read, a video to watch, or a small activity to try. It needs no account, no email and no sign-up.
 
+**Live site:** https://curio-mrkq.onrender.com
 
 ## What you can do
 
