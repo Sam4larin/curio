@@ -44,6 +44,3 @@ htmlcov/
 node_modules/
 dist/
 build/
-
-# Generated project structure dump
-/structure.txt
